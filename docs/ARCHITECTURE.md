@@ -1,0 +1,38 @@
+# Architecture and data flow
+
+## Components
+
+```mermaid
+flowchart TD
+    U[SME operator / local browser] --> R[React dashboard :5173]
+    R -->|localhost /api| F[FastAPI :8000]
+    F --> C[Configuration and SQLite job log]
+    F --> S[APScheduler]
+    S --> J[Serialized job executor]
+    F --> J
+    J -->|subprocess, no shell| E[Restic CLI]
+    E -->|reads| D[Selected local source folder]
+    E -->|encrypted snapshots| L[(Local repository for testing)]
+    E -.->|optional S3 API| O[(Cloudflare R2 offsite bucket)]
+    E -->|restore| T[Isolated runtime/restored directory]
+```
+
+**Local-first:** UI and API run on one trusted workstation, and the API listens only on the loopback interface. Never deploy this version as an internet-facing service.
+
+**Backup:** operator chooses a folder > Restic reads local files > encrypted, deduplicated snapshots are stored in the configured repository > operation results and duration are saved in SQLite.
+
+**Recovery:** operator selects a listed snapshot > FastAPI validates the snapshot ID > Restic writes into a unique empty folder > operator independently verifies the recovered files.
+
+**Passwords:** A Restic password file is generated during setup, excluded from Git, and never sent to the browser. R2 credentials, when used, are environment variables. They should eventually be stored in OS-native credential management.
+
+**Scheduling:** APCScheduler runs with the backend process. Keep exactly one Uvicorn process; multiple processes could create overlapping schedules. A long-term version should use a Windows Service or Task Scheduler with durable job queue semantics.
+
+## Database (current)
+
+`jobs(id, kind, status, started_at, ended_at, duration_seconds, message)` stores measurable execution events. Jobs are initiated on demand or by interval schedule.
+
+`runtime/configuration.json` contains source folder and schedule settings. `runtime/restored/` contains outputs of recovery tests. These directories are excluded from source control.
+
+## Planned architectural improvements
+
+Introduce constrained file-system scope, an authenticated operator account, Windows service packaging, event-based progress, retention policies, immutable/offline recovery copies, notification delivery, integrity manifest comparison, a documented threat model, and a restore drill that simulates workstation replacement.

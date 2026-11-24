@@ -1,0 +1,5 @@
+SAMPLE DATA ONLY - NOT A REAL CUSTOMER RECORD
+Invoice Number: DEMO-001
+Date: 2026-11-23
+Amount: NGN 25,000
+Purpose: Academic backup and restore demonstration.
