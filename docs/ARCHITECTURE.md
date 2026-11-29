@@ -21,15 +21,15 @@ flowchart TD
 
 **Backup:** operator chooses a folder > Restic reads local files > encrypted, deduplicated snapshots are stored in the configured repository > operation results and duration are saved in SQLite.
 
-**Recovery:** operator selects a listed snapshot > FastAPI validates the snapshot ID > Restic writes into a unique empty folder > operator independently verifies the recovered files.
+**Recovery:** operator selects a listed snapshot > FastAPI validates the snapshot ID > free disk space is checked > Restic writes into a unique empty folder with `--verify` > every restored file is compared with the SHA-256 manifest recorded at backup time > the job is marked completed only if all reference files match > operator still inspects the recovered files.
 
 **Passwords:** A Restic password file is generated during setup, excluded from Git, and never sent to the browser. R2 credentials, when used, are environment variables. They should eventually be stored in OS-native credential management.
 
-**Scheduling:** APCScheduler runs with the backend process. Keep exactly one Uvicorn process; multiple processes could create overlapping schedules. A long-term version should use a Windows Service or Task Scheduler with durable job queue semantics.
+**Scheduling:** APScheduler runs with the backend process. Keep exactly one Uvicorn process; multiple processes could create overlapping schedules. A long-term version should use a Windows Service or Task Scheduler with durable job queue semantics.
 
 ## Database (current)
 
-`jobs(id, kind, status, started_at, ended_at, duration_seconds, message)` stores measurable execution events. Jobs are initiated on demand or by interval schedule.
+`jobs(id, kind, status, started_at, ended_at, duration_seconds, message, details)` stores measurable execution events; `details` is JSON (backup: snapshot ID and change statistics; restore: snapshot, target and verification result). `snapshot_manifests(snapshot_id, job_id, source_path, created_at, file_count, total_bytes, manifest)` holds the SHA-256 reference for each snapshot. Jobs are initiated on demand or by interval schedule.
 
 `runtime/configuration.json` contains source folder and schedule settings. `runtime/restored/` contains outputs of recovery tests. These directories are excluded from source control.
 

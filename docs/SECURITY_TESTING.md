@@ -32,6 +32,7 @@
 - The data source path can be any existing directory accessible to the backend user. Add source-directory allowlisting before deployment.
 - The app config and job log are not encrypted; they can contain path metadata.
 - Restic stores snapshots securely, but without a separate protected credential / storage policy, an attacker with full backup-account access may still delete backups.
-- Scheduler works only when backend remains running and does not currently backfill missed runs.
+- Scheduler works only when backend remains running and does not currently backfill missed runs. Runs skipped because another job was active are logged as `skipped`.
+- Reference hashes are taken just before each backup; files edited during a backup can be reported as mismatches on restore. Hashing roughly doubles source read time for large datasets.
 - R2 credentials in `.env` are an educational convenience, not hardened key management.
 - No complete recovery drill has been executed in this bundled release.

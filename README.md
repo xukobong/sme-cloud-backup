@@ -8,10 +8,13 @@ Recoverly is a **local-first academic prototype** that wraps the open-source Res
 
 - Register a backup source directory and select a backup frequency.
 - Initialize a Restic repository, create encrypted incremental backup snapshots and list recovery points.
-- Restore a chosen snapshot into an **isolated, new directory** under `runtime/restored/<job-id>`.
+- Restore a chosen snapshot into an **isolated, new directory** under `runtime/restored/<job-id>`, after checking free disk space.
+- Record a SHA-256 reference manifest of the source at every backup, and automatically compare restored files against it (`restic restore --verify` plus per-file hash comparison). A restore is reported as successful only when every reference file matches.
+- Report evaluation measures from the paper (section 3.20): backup and verified-restore success rates, recovery point age (RPO), last restore duration and repository storage use (`/api/metrics`).
+- Export every job attempt, including failures, as CSV for the experiment record (`/api/jobs/export.csv`).
 - Check repository metadata and sample stored data (`restic check --read-data-subset=5%`).
 - Schedule backup jobs while the local API process runs; jobs are serialized to prevent overlaps.
-- View actual job status, duration, timestamps and errors recorded in SQLite.
+- View actual job status, duration, timestamps, errors, backup change statistics and restore verification results recorded in SQLite. Jobs left running by a stopped backend are marked as interrupted on the next start, and skipped scheduled runs are logged.
 - Switch between local testing and S3-compatible Cloudflare R2 via environment variables.
 
 ### Safety and maturity
@@ -104,7 +107,7 @@ If the terminal instead reports `npm is not recognized`, install Node.js LTS and
 4. Click **Start backup**; check the execution log for completion.
 5. Open **Recovery points** to view the created snapshot.
 6. Click **Restore**; find the new restored folder within `runtime/restored/<job-id>/`.
-7. Inspect the restored files and compare file contents/hashes. Do not overwrite or delete source data for the first test.
+7. Check the restore job in **Activity log**: it should show `Integrity PASSED`. Still inspect the restored files yourself and compare file contents/hashes for the dissertation record. Do not overwrite or delete source data for the first test.
 
 The first local Restic repository will be stored at `runtime/repository`. This is a **functional laboratory test only**; backups on the same hard drive are not protection against device failure.
 
@@ -115,9 +118,10 @@ The first local Restic repository will be stored at `runtime/repository`. This i
 
 ```dotenv
 RESTIC_REPOSITORY=s3:https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com/YOUR_BUCKET_NAME
-RESTIC_PASSWORD_FILE=C:\Users\saviour.ukobong\Downloads\personal_projects\sme-cloud-backup\runtime\restic-password.txt
+RESTIC_PASSWORD_FILE=C:\sme-cloud-backup\runtime\restic-password.txt
 AWS_ACCESS_KEY_ID=YOUR_ACCESS_KEY
 AWS_SECRET_ACCESS_KEY=YOUR_SECRET_KEY
+AWS_DEFAULT_REGION=auto
 ```
 
 3. Restart the backend. The S3 repository is **different from** the original local repository and must be initialized separately. Do **not** delete or replace the saved password file. Verify a successful backup and restore to R2 before relying on it.
@@ -131,7 +135,7 @@ Do not store real SME personal or financial data in a cloud prototype without au
 powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
 ```
 
-The contract tests do not require Restic, but a true end-to-end test **does** require a Restic installation and an initialized repository.
+The contract and integrity tests do not require Restic. `tests/test_end_to_end.py` runs real backup, restore and verification trials (scenarios T1–T5, T8 and a tampered-restore check) in a temporary directory when Restic is on `PATH`, and is skipped otherwise.
 
 ## Structure
 
@@ -142,6 +146,7 @@ sme-cloud-backup/
 │   │   ├── main.py       # FastAPI routes and scheduling
 │   │   ├── jobs.py       # Serialized background operations
 │   │   ├── restic.py     # Protected Restic subprocess wrapper
+│   │   ├── integrity.py  # SHA-256 manifests and restore comparison
 │   │   ├── settings.py   # Environment and runtime locations
 │   │   ├── models.py     # Request/response validation
 │   │   └── store.py      # SQLite job logs and local config
