@@ -1,9 +1,6 @@
-"""Lightweight contract tests; use a temporary data directory in CI."""
-import os
-import tempfile
-from pathlib import Path
-os.environ['BACKUP_APP_DATA_DIR'] = tempfile.mkdtemp(prefix='backup-test-')
+"""Contract tests; they do not require Restic."""
 from fastapi.testclient import TestClient
+from app import store
 from app.main import app
 
 
@@ -28,3 +25,24 @@ def test_restore_id_validation():
     with TestClient(app) as client:
         response=client.post('/api/restore',json={'snapshot_id':'../../etc/passwd'})
         assert response.status_code == 422
+
+
+def test_interrupted_jobs_released_on_startup():
+    store.initialize()
+    store.record_job(dict(id='stuck-job', kind='backup', status='running',
+                          started_at='2026-01-01T00:00:00+00:00', ended_at=None,
+                          duration_seconds=None, message='Running'))
+    with TestClient(app) as client:
+        job = next(j for j in client.get('/api/jobs?limit=1000').json() if j['id'] == 'stuck-job')
+        assert job['status'] == 'failed'
+        assert 'Interrupted' in job['message']
+
+
+def test_csv_export_and_metrics_available():
+    with TestClient(app) as client:
+        csv_response = client.get('/api/jobs/export.csv')
+        assert csv_response.status_code == 200
+        assert csv_response.text.splitlines()[0].startswith('id,kind,status')
+        metrics = client.get('/api/metrics')
+        assert metrics.status_code == 200
+        assert 'backup_success_rate' in metrics.json()

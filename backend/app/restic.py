@@ -43,7 +43,18 @@ def backup(source: str):
     path = Path(source).expanduser().resolve()
     if not path.is_dir():
         raise ResticError('Source directory does not exist.')
-    return run(['backup', '--json', str(path)], timeout=7200)
+    output = run(['backup', '--json', str(path)], timeout=7200)
+    # --json emits one status object per line; the final 'summary' carries the snapshot ID.
+    for line in reversed(output.splitlines()):
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if item.get('message_type') == 'summary':
+            keys = ('snapshot_id', 'files_new', 'files_changed', 'files_unmodified',
+                    'data_added', 'total_files_processed', 'total_bytes_processed', 'total_duration')
+            return {k: item.get(k) for k in keys}
+    raise ResticError('Restic backup finished without a summary; snapshot could not be confirmed.')
 
 
 def snapshots():
@@ -56,7 +67,20 @@ def snapshots():
 
 
 def restore(snapshot_id: str, destination: str):
-    return run(['restore', snapshot_id, '--target', destination], timeout=7200)
+    # --verify makes restic re-read restored files and check them against repository content.
+    return run(['restore', snapshot_id, '--target', destination, '--verify'], timeout=7200)
+
+
+def restore_size(snapshot_id: str) -> int:
+    data = json.loads(run(['stats', snapshot_id, '--mode', 'restore-size', '--json'], timeout=600))
+    return int(data.get('total_size', 0))
+
+
+def repository_stats() -> dict:
+    """Actual bytes stored in the repository (after deduplication and compression)."""
+    data = json.loads(run(['stats', '--mode', 'raw-data', '--json'], timeout=600))
+    return {k: data.get(k) for k in ('total_size', 'total_uncompressed_size',
+                                       'compression_ratio', 'snapshots_count')}
 
 
 def verify():

@@ -16,8 +16,9 @@ class JobResponse(BaseModel):
 class JobRecord(BaseModel):
     id: str
     kind: Literal['init','backup','restore','verify']
-    status: str
+    status: Literal['queued','running','completed','failed','skipped']
     started_at: str
     ended_at: str | None = None
     duration_seconds: float | None = None
     message: str | None = None
+    details: dict | None = None
