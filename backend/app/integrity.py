@@ -28,17 +28,17 @@ def build_manifest(root: Path) -> dict[str, dict]:
     return manifest
 
 
-def restored_root(target: Path, snapshot_path: str) -> Path:
-    """Restic recreates the absolute snapshot path below the restore target.
-    Windows paths such as C:\\Data are stored and restored as C/Data."""
-    match = re.match(r'^([A-Za-z]):[\\/]*(.*)$', snapshot_path)
+def snapshot_subpath(source_path: str) -> str:
+    """Path of a backed-up folder inside a restic snapshot tree.
+    Restic stores Windows paths such as C:\\Data as /C/Data and POSIX paths unchanged."""
+    match = re.match(r'^([A-Za-z]):[\\/]*(.*)$', source_path)
     if match:
         parts = [match.group(1), *re.split(r'[\\/]+', match.group(2))]
     else:
-        parts = list(PurePosixPath(snapshot_path).parts)
+        parts = list(PurePosixPath(source_path).parts)
         if parts and parts[0] == '/':
             parts = parts[1:]
-    return target.joinpath(*[p for p in parts if p])
+    return '/' + '/'.join(p for p in parts if p)
 
 
 def compare(reference: dict[str, dict], root: Path, sample_limit: int = 10) -> dict:

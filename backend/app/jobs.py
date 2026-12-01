@@ -74,18 +74,20 @@ def _restore(job_id: str, snapshot_id: str):
     if required > free:
         raise restic.ResticError(f'Insufficient disk space for restore: {required} bytes needed, {free} free.')
     target.mkdir(parents=True, exist_ok=False)
-    restic.restore(snapshot_id, str(target))
-    details = {'snapshot_id': snapshot_id, 'snapshot_time': snapshot['time'],
-               'target': str(target), 'restore_size': required}
     reference = store.get_manifest(snapshot_id)
+    paths = snapshot.get('paths') or []
+    source = reference['source_path'] if reference else (paths[0] if len(paths) == 1 else None)
+    # Restore the backed-up folder's contents directly into the target folder.
+    restic.restore(snapshot_id, str(target), integrity.snapshot_subpath(source) if source else None)
+    root = target
+    details = {'snapshot_id': snapshot_id, 'snapshot_time': snapshot['time'],
+               'target': str(target), 'restore_size': required, 'restored_root': str(root)}
     if not reference:
         details['verification'] = None
         return (f'Restore completed to {target}. Restic content check passed, but no SHA-256 '
                 'reference manifest exists for this snapshot; compare files manually.'), details
-    root = integrity.restored_root(target, reference['source_path'])
     result = integrity.compare(reference['manifest'], root)
     details['verification'] = result
-    details['restored_root'] = str(root)
     summary = (f"{result['matched']}/{result['expected_files']} files match the SHA-256 reference, "
                f"{result['mismatched']} mismatched, {result['missing']} missing")
     if not result['passed']:
