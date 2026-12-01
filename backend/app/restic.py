@@ -66,9 +66,15 @@ def snapshots():
             for s in data]
 
 
-def restore(snapshot_id: str, destination: str):
+def restore(snapshot_id: str, destination: str, subfolder: str | None = None):
+    """Restore a snapshot, or only `subfolder` of it (restic >= 0.17 `<snapshot>:<path>` syntax).
+
+    Restoring the backed-up folder itself avoids recreating its parent directories (e.g. C:\\Users)
+    under the target; on Windows restic cannot copy those folders' protected timestamps and
+    would otherwise fail the whole restore with 'Access is denied'."""
+    spec = f'{snapshot_id}:{subfolder}' if subfolder else snapshot_id
     # --verify makes restic re-read restored files and check them against repository content.
-    return run(['restore', snapshot_id, '--target', destination, '--verify'], timeout=7200)
+    return run(['restore', spec, '--target', destination, '--verify'], timeout=7200)
 
 
 def restore_size(snapshot_id: str) -> int:

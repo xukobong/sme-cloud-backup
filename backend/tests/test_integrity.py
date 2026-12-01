@@ -18,6 +18,7 @@ def test_manifest_and_compare(tmp_path: Path):
     assert result['mismatched'] == 1 and result['missing'] == 1
 
 
-def test_restored_root_mapping(tmp_path: Path):
-    assert integrity.restored_root(tmp_path, '/home/u/data') == tmp_path / 'home' / 'u' / 'data'
-    assert integrity.restored_root(tmp_path, r'C:\Users\Op\Records') == tmp_path / 'C' / 'Users' / 'Op' / 'Records'
+def test_snapshot_subpath_mapping():
+    assert integrity.snapshot_subpath('/home/u/data') == '/home/u/data'
+    assert integrity.snapshot_subpath(r'C:\Users\Op\Records') == '/C/Users/Op/Records'
+    assert integrity.snapshot_subpath('C:/Users/Op/Records/') == '/C/Users/Op/Records'
