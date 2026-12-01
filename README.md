@@ -51,53 +51,54 @@ This creates a Python virtual environment, installs backend and frontend depende
 
 ### Start the application
 
-Open two PowerShell terminals in the project root. If the terminal is not already there, run this in each window:
+Open one PowerShell terminal in the project root and run:
 
 ```powershell
-cd "C:\...\sme-cloud-backup"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\start.ps1"
 ```
 
-**Terminal 1 - Backend**
+The script:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\start-backend.ps1"
-```
+1. rebuilds the dashboard if its source has changed;
+2. starts the backend, which serves the dashboard and the API together;
+3. opens **http://127.0.0.1:8000** in your browser.
 
-**Terminal 2 - Frontend**
+The API documentation is at **http://127.0.0.1:8000/docs**. Press `Ctrl+C` in the terminal to stop the app. Node.js is needed only to build the dashboard, not to run it.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\start-frontend.ps1"
-```
+**Dashboard development with live reload:** use two terminals instead.
 
-The frontend terminal should show a Vite address, usually `http://localhost:5173/`. Open it in your browser. The local API documentation is at **http://127.0.0.1:8000/docs**.
+- Terminal 1 runs `.\scripts\start-backend.ps1`.
+- Terminal 2 runs `.\scripts\start-frontend.ps1`.
+- Open the Vite address, `http://127.0.0.1:5173/`. Vite passes `/api` requests to the backend.
+
+### Online demonstration (GitHub Pages)
+
+A read-only copy of the dashboard is published at **https://xukobong.github.io/sme-cloud-backup/** for supervisors and examiners to view the interface.
+
+- **It uses sample data**, it is labelled as a demonstration, and its buttons are disabled. Its figures are **not** experiment results. Real results come from **Export CSV** in the locally running app.
+- It cannot connect to anyone's backend or repository. The real app is never hosted online. It runs only on the SME's computer and listens only on `127.0.0.1`.
+- `.github/workflows/pages.yml` rebuilds the demo with `npm run build:demo` whenever `frontend/` changes on `main`. To preview it locally, run `npm run build:demo` and then `npm run preview:demo` in `frontend`.
 
 ### Troubleshooting PowerShell script execution
 
 If PowerShell reports that a `.ps1` script cannot run because script execution is disabled or the script is unsigned, this is a PowerShell execution-policy restriction. It does not by itself indicate a Recoverly application error. Use a temporary bypass for the process that starts the script:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\start-frontend.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\start.ps1"
 ```
 
-For the complete application, run the backend and frontend commands above in separate terminals. Both commands assume the terminal is in the project root.
+This command assumes the terminal is in the project root.
 
-Alternatively, allow scripts only in the current PowerShell terminal session, then start the scripts normally:
+Alternatively, allow scripts only in the current PowerShell terminal session, then start the script normally:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\scripts\start-backend.ps1
-```
-
-In the second terminal, run:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\scripts\start-frontend.ps1
+.\scripts\start.ps1
 ```
 
 The process-scoped policy ends when that PowerShell session closes; it does not permanently change the computer's execution policy. If a managed computer's Group Policy blocks either temporary method, follow the organization's approved process instead of changing machine-wide policy.
 
-If the terminal instead reports `npm is not recognized`, install Node.js LTS and reopen PowerShell. For `Missing script` or `Module not found` errors, confirm you are starting the frontend from the project root and rerun `npm install` in the `frontend` directory. When sharing an error for help, include the full terminal output.
+If the terminal instead reports `npm is not recognized`, install Node.js LTS and reopen PowerShell. For `Missing script` or `Module not found` errors, confirm you are in the project root and rerun `npm install` in the `frontend` directory. If http://127.0.0.1:8000 says "Dashboard not built yet", run `npm run build` in `frontend`, or use `scripts\start.ps1`, which builds it for you. When sharing an error for help, include the full terminal output.
 
 ### First backup test
 
@@ -115,17 +116,19 @@ The first local Restic repository will be stored at `runtime/repository`. This i
 
 Cloudflare R2 was the original provisional choice, but it requires a payment method on file even for free use, so this project uses free services that need no payment details:
 
-- **Backblaze B2** (recommended): 10 GB free, S3-compatible.
+- **Backblaze B2** (in use): 10 GB free, S3-compatible, EU Central region.
 - **Google Drive through rclone** (fallback): 15 GB shared free storage.
 
-Follow **[docs/CLOUD_STORAGE_SETUP.md](docs/CLOUD_STORAGE_SETUP.md)** for step-by-step account, bucket and key creation. For Backblaze B2, `.env` ends up like this:
+Follow **[docs/CLOUD_STORAGE_SETUP.md](docs/CLOUD_STORAGE_SETUP.md)** for step-by-step account, bucket and key creation. This is the working Backblaze B2 configuration (bucket `recoverly`, region `eu-central-003`). The keys stay only in your own `.env`:
 
 ```dotenv
-RESTIC_REPOSITORY=s3:https://s3.<REGION>.backblazeb2.com/<BUCKET_NAME>
+RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/recoverly
 AWS_ACCESS_KEY_ID=<keyID>
 AWS_SECRET_ACCESS_KEY=<applicationKey>
-AWS_DEFAULT_REGION=<REGION>
+AWS_DEFAULT_REGION=eu-central-003
 ```
+
+This configuration was verified on 1 December 2026 with a full cycle through the app: initialize, backup, a restore that matched the SHA-256 reference, and a repository check. The dashboard shows **Cloud — Backblaze B2**.
 
 After editing `.env`, restart the backend.
 
@@ -176,12 +179,8 @@ The MSc contribution is not the invention of a new encryption or deduplication a
 - [Architecture and data flow](docs/ARCHITECTURE.md)
 - [Implementation phases and research evaluation](docs/ROADMAP.md)
 - [Security and testing checklist](docs/SECURITY_TESTING.md)
-<<<<<<< HEAD
 - [Local and cloud backup/restore testing](docs/LOCAL_AND_CLOUD_TESTING.md)
 - [Free cloud storage setup: Backblaze B2 or Google Drive, getting the values for `.env`](docs/CLOUD_STORAGE_SETUP.md)
-=======
-- [Local testing and Cloudflare R2 setup, integration, and recovery flow](docs/LOCAL_AND_CLOUD_TESTING.md)
->>>>>>> ec084d72b1745c3b0aad12e4273c5908b586b98a
 
 ## Official documentation
 

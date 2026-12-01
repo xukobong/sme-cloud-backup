@@ -7,11 +7,12 @@ import io
 import re
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import Response
+from fastapi.responses import PlainTextResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from . import restic, store, jobs
 from .models import Configuration, RestoreRequest, JobResponse
-from .settings import DATA_DIR, RESTORE_ROOT, restic_env
+from .settings import BASE, DATA_DIR, RESTORE_ROOT, restic_env
 
 scheduler = BackgroundScheduler(timezone='UTC', daemon=True)
 
@@ -196,3 +197,26 @@ def schedule_job(kind: str, value: str | None=None):
     except RuntimeError as exc:
         raise HTTPException(409,str(exc)) from exc
     return JobResponse(job_id=job_id,message=f'{kind.capitalize()} started. See job history for progress.')
+
+
+FRONTEND_DIST = BASE / 'frontend' / 'dist'
+
+
+def mount_dashboard(target: FastAPI, dist: Path) -> bool:
+    """Serve the built React dashboard from the same loopback origin as the API.
+
+    Must be called after every /api route is registered: the '/' mount only receives
+    requests that no API route matched."""
+    if (dist / 'index.html').is_file():
+        target.mount('/', StaticFiles(directory=dist, html=True), name='dashboard')
+        return True
+
+    @target.get('/', include_in_schema=False)
+    def dashboard_missing():
+        return PlainTextResponse('Dashboard not built yet. Run "npm run build" in the frontend folder '
+                                 '(or scripts\\start.ps1), then reload this page. The API is at /api.',
+                                 status_code=503)
+    return False
+
+
+mount_dashboard(app, FRONTEND_DIST)

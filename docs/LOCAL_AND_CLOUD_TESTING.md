@@ -94,8 +94,8 @@ The cloud repository is separate from the local one. Snapshots are **not** copie
 
 Follow [CLOUD_STORAGE_SETUP.md](CLOUD_STORAGE_SETUP.md):
 
-- **Option A:** Backblaze B2.
-- **Option B:** Google Drive through rclone.
+- **Option A:** Backblaze B2. This is the project's working setup: bucket `recoverly` in `eu-central-003`.
+- **Option B:** Google Drive through rclone, as a fallback.
 
 Both are free and need no payment details. Finish with the guide's "Connect and run the first cloud backup" section:
 

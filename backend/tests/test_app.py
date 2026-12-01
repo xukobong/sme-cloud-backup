@@ -55,3 +55,34 @@ def test_storage_provider_detection():
     assert storage_provider('b2:recoverly-test:/') == 'Backblaze B2'
     assert storage_provider('rclone:gdrive:recoverly-backups') == 'Google Drive (rclone)'
     assert storage_provider('s3:https://abc.r2.cloudflarestorage.com/b') == 'Cloudflare R2'
+
+
+def test_dashboard_served_alongside_api(tmp_path):
+    from fastapi import FastAPI
+    from app.main import mount_dashboard
+    dist = tmp_path / 'dist'
+    (dist / 'assets').mkdir(parents=True)
+    (dist / 'index.html').write_text('<div id="root"></div>')
+    (dist / 'assets' / 'app.js').write_text('console.log(1)')
+    site = FastAPI()
+
+    @site.get('/api/health')
+    def health():
+        return {'status': 'ok'}
+
+    assert mount_dashboard(site, dist)
+    client = TestClient(site)
+    assert 'id="root"' in client.get('/').text
+    assert client.get('/assets/app.js').status_code == 200
+    # API routes registered before the mount still take precedence.
+    assert client.get('/api/health').json() == {'status': 'ok'}
+
+
+def test_dashboard_missing_build_explains_fix(tmp_path):
+    from fastapi import FastAPI
+    from app.main import mount_dashboard
+    site = FastAPI()
+    assert not mount_dashboard(site, tmp_path / 'missing')
+    response = TestClient(site).get('/')
+    assert response.status_code == 503
+    assert 'npm run build' in response.text

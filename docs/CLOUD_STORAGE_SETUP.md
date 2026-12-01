@@ -36,16 +36,27 @@ Cite the providers' pricing pages with the date you checked them.
 
 ---
 
-## Option A: Backblaze B2 (recommended)
+## Option A: Backblaze B2 (in use)
 
-You will end up with these four lines in `.env`:
+You will end up with these four lines in `.env`. They show the project's working configuration: bucket `recoverly` in EU Central. If you create your own account, use your own bucket name and region.
 
 ```dotenv
-RESTIC_REPOSITORY=s3:https://s3.<REGION>.backblazeb2.com/<BUCKET_NAME>
+RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/recoverly
 AWS_ACCESS_KEY_ID=<keyID>
 AWS_SECRET_ACCESS_KEY=<applicationKey>
-AWS_DEFAULT_REGION=<REGION>
+AWS_DEFAULT_REGION=eu-central-003
 ```
+
+> **Verified on 1 December 2026.** This configuration completed a full cycle through the dashboard:
+>
+> | Step | Result | Time |
+> | --- | --- | --- |
+> | Initialize | Completed | 15.5 s |
+> | Backup | Completed | 8.4 s |
+> | Restore | 1/1 files matched the SHA-256 reference | 29.3 s |
+> | Repository check (5% data sample) | Completed | 11.3 s |
+>
+> The free account showed these daily caps: 10 GB storage, 1 GB download bandwidth, and 2,500 Class B and 2,500 Class C transactions. All caps were set to $0.00, so B2 refuses requests over the free limit rather than billing.
 
 ### What each value is
 
@@ -79,7 +90,7 @@ These keys are **different from** the Restic password in `runtime\restic-passwor
 In the left menu, open **Caps & Alerts**. This page shows what your free account may use. An account without payment details cannot be billed: when a limit is reached, the service stops that kind of request (for example, downloads) until the next day.
 
 - Record the daily limits it shows for storage, download bandwidth and transactions (Class B and Class C) **in your experiment log**. They define the maximum test size you can run in one day.
-- At the time of writing Backblaze did not publish the free-account caps on a page we could read, so the dashboard is the authority.
+- The project account (1 December 2026) showed: storage 10 GB, download bandwidth 1 GB per day, Class B transactions 2,500 per day, Class C transactions 2,500 per day, all capped at $0.00. Backblaze does not publish these caps on a readable page, so the dashboard is the authority.
 - Every Restic backup and restore uses several transactions. If a test fails part-way with a "cap exceeded" or `403` message, that is the daily limit, not an app fault. Wait for the reset and note it as a constraint in the evaluation.
 - Keep test datasets small, for example tens to a few hundred megabytes. The total stored across **all** snapshots must stay under 10 GB.
 
@@ -88,7 +99,7 @@ In the left menu, open **Caps & Alerts**. This page shows what your free account
 1. In the left menu, open **B2 Cloud Storage > Buckets**, then select **Create a Bucket**.
 2. **Bucket Unique Name:** bucket names are global across all Backblaze customers.
    - The rules are: 6–50 characters, letters, digits and hyphens only.
-   - Example: `recoverly-msc-<your-initials>-2026`.
+   - This project uses `recoverly`. If that name is taken in another account, pick a unique one such as `recoverly-msc-<your-initials>-2026`.
    - Use lowercase. The name goes into `RESTIC_REPOSITORY` exactly as typed.
 3. **Files in Bucket are:** choose **Private**. Never choose Public: backups must not be downloadable by anyone with a link.
 4. **Default Encryption:** Enable or Disable both work. Restic already encrypts everything before upload, so this would be a second layer.
@@ -103,7 +114,7 @@ In the left menu, open **Caps & Alerts**. This page shows what your free account
 1. In the left menu, open **Application Keys**.
    - Do not use the **Master Application Key**: it can access and delete everything in the account.
 2. Select **Add a New Application Key**.
-3. **Name of Key:** for example `recoverly-backup` (letters, digits and hyphens).
+3. **Name of Key:** for example `recoverly-key` (letters, digits and hyphens). The key name is only a label: it does **not** go into `.env`. Don't confuse it with the bucket name.
 4. **Allow access to Bucket(s):** choose **only** the bucket from Step A3. This restriction means a leaked key exposes one bucket, not the account.
 5. **Type of Access:** **Read and Write**. Restic must write new backups and delete its temporary lock files.
 6. **Allow List All Bucket Names:** leave unticked. If initialization later fails with `AccessDenied` while everything else is correct, create a new key with this ticked. It reveals only bucket *names*, not contents.
@@ -121,13 +132,14 @@ In the left menu, open **Caps & Alerts**. This page shows what your free account
 3. Add these lines **without** a leading `#`. A line starting with `#` is a comment and is ignored. Use your own endpoint, bucket and keys:
 
    ```dotenv
-   RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/recoverly-msc-xy-2026
+   RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/recoverly
    AWS_ACCESS_KEY_ID=<keyID>
    AWS_SECRET_ACCESS_KEY=<applicationKey>
    AWS_DEFAULT_REGION=eu-central-003
    ```
 
    - The address is `s3:https://` + your endpoint + `/` + your bucket name, with no `/` at the end.
+   - The bucket name must **exactly match** the bucket the key was restricted to in Step A4. For example, use `recoverly`, not `recoverly-backup`. Copy it from the bucket card rather than typing it from memory.
    - `AWS_DEFAULT_REGION` is the region from the endpoint.
    - Don't add quotes or spaces around `=`.
    - Leave `RESTIC_PASSWORD_FILE` unset, so the app keeps using `runtime\restic-password.txt`.
@@ -146,10 +158,10 @@ Then continue with [Connect and run the first cloud backup](#connect-and-run-the
 Run this in a **new** PowerShell window from the project root, and close the window afterwards so the key doesn't stay in that session:
 
 ```powershell
-$env:RESTIC_REPOSITORY = 's3:https://s3.<REGION>.backblazeb2.com/<BUCKET_NAME>'
+$env:RESTIC_REPOSITORY = 's3:https://s3.eu-central-003.backblazeb2.com/recoverly'
 $env:AWS_ACCESS_KEY_ID = '<keyID>'
 $env:AWS_SECRET_ACCESS_KEY = '<applicationKey>'
-$env:AWS_DEFAULT_REGION = '<REGION>'
+$env:AWS_DEFAULT_REGION = 'eu-central-003'
 $env:RESTIC_PASSWORD_FILE = (Resolve-Path 'runtime\restic-password.txt').Path
 restic cat config
 ```
@@ -241,7 +253,7 @@ These steps apply to both options.
    - `"storage_provider"`: `"Backblaze B2"` or `"Google Drive (rclone)"`.
 
    This only proves the address was read, not that the provider is reachable.
-2. In the dashboard (http://127.0.0.1:5173), check that **Repository mode** shows **Cloud** and the provider name.
+2. In the dashboard (http://127.0.0.1:8000), check that **Repository mode** shows **Cloud** and the provider name.
 3. In **Operations**, select **Initialize repository** once.
    - A completed job in **Activity log** proves the credentials, address and bucket or folder all work.
    - The cloud repository is new and empty. Local snapshots are **not** copied across.
@@ -289,6 +301,7 @@ For the free plan, the licensing and storage cost in this study is **₦0**. Rep
 | Symptom in the Activity log | Likely cause and fix |
 | --- | --- |
 | `AccessDenied` / `SignatureDoesNotMatch` / `InvalidAccessKeyId` | The keyID or applicationKey was mistyped, swapped, or copied with a space. The key may also be restricted to a different bucket or deleted. Re-copy the values, or create a new key (see Step A4.6 about "List All Bucket Names"). |
+| `client.MakeBucket: not entitled` during initialization | The bucket name in `RESTIC_REPOSITORY` is not the bucket the key is restricted to, so Restic can't see it and tries to create a new one, which the key isn't allowed to do. Change the name after the last `/` to the exact bucket name from Step A3, then restart the backend. |
 | `NoSuchBucket` / bucket not found | Bucket name misspelled, or the endpoint region doesn't match your account's region. Copy the **Endpoint** from the bucket card again. |
 | `403` / "cap exceeded" / transaction limit | The free account's daily cap was reached. Wait for the daily reset. Record it in the experiment log as a free-tier constraint. |
 | Health still shows `local` | The `.env` lines still start with `#`, the wrong file was edited, or the backend was not restarted. |

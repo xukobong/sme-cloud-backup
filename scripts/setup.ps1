@@ -25,6 +25,8 @@ if (-not (Get-Command restic -ErrorAction SilentlyContinue)) {
 if (Get-Command npm -ErrorAction SilentlyContinue) {
     Push-Location frontend
     npm install
+    npm run build
     Pop-Location
-} else { Write-Warning 'Node.js/npm not found. Install Node.js LTS to run the dashboard.' }
-Write-Host 'Setup complete. Run scripts\start-backend.ps1 and scripts\start-frontend.ps1 in separate terminals.' -ForegroundColor Green
+} else { Write-Warning 'Node.js/npm not found. Install Node.js LTS to build the dashboard.' }
+Write-Host 'Setup complete. Run scripts\start.ps1, then open http://127.0.0.1:8000' -ForegroundColor Green
+Write-Host '(For dashboard development with live reload, use scripts\start-backend.ps1 and scripts\start-frontend.ps1 instead.)'

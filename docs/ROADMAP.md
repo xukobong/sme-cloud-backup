@@ -13,9 +13,9 @@
 
 ## Milestone 2 — offsite cloud connectivity
 
-- Create a private Backblaze B2 bucket with a bucket-restricted application key (free, no payment details); Google Drive through rclone as fallback
-- Initialize a separate Restic repository using the B2 S3-compatible endpoint
-- Test backup and restore under normal connectivity
+- **Done:** a private Backblaze B2 bucket (`recoverly`, EU Central) with a bucket-restricted application key, free with no payment details. Google Drive through rclone remains the fallback.
+- **Done:** a separate Restic repository initialized on the B2 S3-compatible endpoint.
+- **Done (1 December 2026):** backup and restore tested under normal connectivity. The restore matched the SHA-256 reference.
 - Simulate network interruption and capture accurate failures
 - Add bounded retries with exponential backoff and operation progress
 

@@ -4,8 +4,9 @@
 
 ```mermaid
 flowchart TD
-    U[SME operator / local browser] --> R[React dashboard :5173]
-    R -->|localhost /api| F[FastAPI :8000]
+    U[SME operator / local browser] -->|http://127.0.0.1:8000| F[FastAPI :8000]
+    F -->|serves built files| R[React dashboard]
+    R -->|same-origin /api| F
     F --> C[Configuration and SQLite job log]
     F --> S[APScheduler]
     S --> J[Serialized job executor]
@@ -18,6 +19,10 @@ flowchart TD
 ```
 
 **Local-first:** UI and API run on one trusted workstation, and the API listens only on the loopback interface. Never deploy this version as an internet-facing service.
+
+**One origin:** FastAPI serves the built dashboard (`frontend/dist`) and the API from the same address. That means one process to start, no separate web server, and no cross-origin requests in normal use. During dashboard development, the Vite server on port 5173 sends `/api` requests to the backend.
+
+**Public demonstration:** GitHub Pages hosts a separate demo build (`npm run build:demo`) that contains bundled sample data and makes no API calls. It shows the interface only. The sample data is compiled out of the normal build.
 
 **Backup:** operator chooses a folder > Restic reads local files > encrypted, deduplicated snapshots are stored in the configured repository > operation results and duration are saved in SQLite.
 
