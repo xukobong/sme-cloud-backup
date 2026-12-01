@@ -176,8 +176,12 @@ The MSc contribution is not the invention of a new encryption or deduplication a
 - [Architecture and data flow](docs/ARCHITECTURE.md)
 - [Implementation phases and research evaluation](docs/ROADMAP.md)
 - [Security and testing checklist](docs/SECURITY_TESTING.md)
+<<<<<<< HEAD
 - [Local and cloud backup/restore testing](docs/LOCAL_AND_CLOUD_TESTING.md)
 - [Free cloud storage setup: Backblaze B2 or Google Drive, getting the values for `.env`](docs/CLOUD_STORAGE_SETUP.md)
+=======
+- [Local testing and Cloudflare R2 setup, integration, and recovery flow](docs/LOCAL_AND_CLOUD_TESTING.md)
+>>>>>>> ec084d72b1745c3b0aad12e4273c5908b586b98a
 
 ## Official documentation
 
