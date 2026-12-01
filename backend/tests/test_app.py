@@ -46,3 +46,12 @@ def test_csv_export_and_metrics_available():
         metrics = client.get('/api/metrics')
         assert metrics.status_code == 200
         assert 'backup_success_rate' in metrics.json()
+
+
+def test_storage_provider_detection():
+    from app.main import storage_provider
+    assert storage_provider(r'C:\sme\runtime\repository') is None
+    assert storage_provider('s3:https://s3.eu-central-003.backblazeb2.com/recoverly-test') == 'Backblaze B2'
+    assert storage_provider('b2:recoverly-test:/') == 'Backblaze B2'
+    assert storage_provider('rclone:gdrive:recoverly-backups') == 'Google Drive (rclone)'
+    assert storage_provider('s3:https://abc.r2.cloudflarestorage.com/b') == 'Cloudflare R2'

@@ -2,7 +2,7 @@
 
 **MSc project:** Cloud-Based Backup and Disaster Recovery System for Small and Medium-Sized Enterprises in Abuja, Nigeria.
 
-Recoverly is a **local-first academic prototype** that wraps the open-source Restic backup engine in a FastAPI service and React dashboard. The project is configured to test encrypted backups locally before connecting an off-site Cloudflare R2 repository.
+Recoverly is a **local-first academic prototype** that wraps the open-source Restic backup engine in a FastAPI service and React dashboard. The project is configured to test encrypted backups locally before connecting a free off-site cloud repository (Backblaze B2, or Google Drive through rclone). The whole stack is free and open source; no paid service or payment details are needed.
 
 ## Current functionality (v0.1)
 
@@ -15,7 +15,7 @@ Recoverly is a **local-first academic prototype** that wraps the open-source Res
 - Check repository metadata and sample stored data (`restic check --read-data-subset=5%`).
 - Schedule backup jobs while the local API process runs; jobs are serialized to prevent overlaps.
 - View actual job status, duration, timestamps, errors, backup change statistics and restore verification results recorded in SQLite. Jobs left running by a stopped backend are marked as interrupted on the next start, and skipped scheduled runs are logged.
-- Switch between local testing and S3-compatible Cloudflare R2 via environment variables.
+- Switch between local testing and free off-site storage (Backblaze B2 through its S3-compatible API, or Google Drive through rclone) via environment variables.
 
 ### Safety and maturity
 
@@ -111,22 +111,28 @@ If the terminal instead reports `npm is not recognized`, install Node.js LTS and
 
 The first local Restic repository will be stored at `runtime/repository`. This is a **functional laboratory test only**; backups on the same hard drive are not protection against device failure.
 
-### Cloudflare R2 (after successful local restore)
+### Free off-site cloud storage (after successful local restore)
 
-1. Create a Cloudflare R2 bucket and a **bucket-scoped** S3 API token with the minimum required permissions.
-2. Configure `.env` using the example values below:
+Cloudflare R2 was the original provisional choice, but it requires a payment method on file even for free use, so this project uses free services that need no payment details:
+
+- **Backblaze B2** (recommended): 10 GB free, S3-compatible.
+- **Google Drive through rclone** (fallback): 15 GB shared free storage.
+
+Follow **[docs/CLOUD_STORAGE_SETUP.md](docs/CLOUD_STORAGE_SETUP.md)** for step-by-step account, bucket and key creation. For Backblaze B2, `.env` ends up like this:
 
 ```dotenv
-RESTIC_REPOSITORY=s3:https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com/YOUR_BUCKET_NAME
-RESTIC_PASSWORD_FILE=C:\sme-cloud-backup\runtime\restic-password.txt
-AWS_ACCESS_KEY_ID=YOUR_ACCESS_KEY
-AWS_SECRET_ACCESS_KEY=YOUR_SECRET_KEY
-AWS_DEFAULT_REGION=auto
+RESTIC_REPOSITORY=s3:https://s3.<REGION>.backblazeb2.com/<BUCKET_NAME>
+AWS_ACCESS_KEY_ID=<keyID>
+AWS_SECRET_ACCESS_KEY=<applicationKey>
+AWS_DEFAULT_REGION=<REGION>
 ```
 
-3. Restart the backend. The S3 repository is **different from** the original local repository and must be initialized separately. Do **not** delete or replace the saved password file. Verify a successful backup and restore to R2 before relying on it.
-4. Protect cloud access credentials, consider network failures and cloud storage charges, and confirm data-location and privacy obligations for your use case.
+After editing `.env`, restart the backend.
 
+- The cloud repository is **different from** the local one and must be initialized separately.
+- Do **not** delete or replace the saved Restic password file.
+- Verify a successful cloud backup and restore before relying on it.
+- Protect the cloud keys, expect occasional network failures and free-tier daily limits, and confirm data-location and privacy obligations for your use case.
 Do not store real SME personal or financial data in a cloud prototype without authorization and appropriate safeguards.
 
 ## Test the API
@@ -170,10 +176,16 @@ The MSc contribution is not the invention of a new encryption or deduplication a
 - [Architecture and data flow](docs/ARCHITECTURE.md)
 - [Implementation phases and research evaluation](docs/ROADMAP.md)
 - [Security and testing checklist](docs/SECURITY_TESTING.md)
+<<<<<<< HEAD
+- [Local and cloud backup/restore testing](docs/LOCAL_AND_CLOUD_TESTING.md)
+- [Free cloud storage setup: Backblaze B2 or Google Drive, getting the values for `.env`](docs/CLOUD_STORAGE_SETUP.md)
+=======
 - [Local testing and Cloudflare R2 setup, integration, and recovery flow](docs/LOCAL_AND_CLOUD_TESTING.md)
+>>>>>>> ec084d72b1745c3b0aad12e4273c5908b586b98a
 
 ## Official documentation
 
 - Restic: https://restic.readthedocs.io/
-- Cloudflare R2 S3: https://developers.cloudflare.com/r2/get-started/s3/
+- Backblaze B2: https://www.backblaze.com/docs/cloud-storage
+- rclone Google Drive: https://rclone.org/drive/
 - FastAPI: https://fastapi.tiangolo.com/

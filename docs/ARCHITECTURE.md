@@ -13,7 +13,7 @@ flowchart TD
     J -->|subprocess, no shell| E[Restic CLI]
     E -->|reads| D[Selected local source folder]
     E -->|encrypted snapshots| L[(Local repository for testing)]
-    E -.->|optional S3 API| O[(Cloudflare R2 offsite bucket)]
+    E -.->|S3 API or rclone| O[(Free off-site storage: Backblaze B2 / Google Drive)]
     E -->|restore| T[Isolated runtime/restored directory]
 ```
 
@@ -23,7 +23,7 @@ flowchart TD
 
 **Recovery:** operator selects a listed snapshot > FastAPI validates the snapshot ID > free disk space is checked > Restic writes into a unique empty folder with `--verify` > every restored file is compared with the SHA-256 manifest recorded at backup time > the job is marked completed only if all reference files match > operator still inspects the recovered files.
 
-**Passwords:** A Restic password file is generated during setup, excluded from Git, and never sent to the browser. R2 credentials, when used, are environment variables. They should eventually be stored in OS-native credential management.
+**Passwords:** A Restic password file is generated during setup, excluded from Git, and never sent to the browser. Cloud credentials (Backblaze B2 application key, or the rclone token file for Google Drive), when used, are environment variables. They should eventually be stored in OS-native credential management.
 
 **Scheduling:** APScheduler runs with the backend process. Keep exactly one Uvicorn process; multiple processes could create overlapping schedules. A long-term version should use a Windows Service or Task Scheduler with durable job queue semantics.
 
