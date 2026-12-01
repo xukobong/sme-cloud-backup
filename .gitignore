@@ -9,3 +9,7 @@ runtime/
 *.log
 .DS_Store
 .vscode/
+
+# Respondent-level survey data stays out of the repository (aggregate results only)
+analysis/survey/*.xlsx
+analysis/survey/*.csv

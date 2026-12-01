@@ -35,4 +35,7 @@
 - Scheduler works only when backend remains running and does not currently backfill missed runs. Runs skipped because another job was active are logged as `skipped`.
 - Reference hashes are taken just before each backup; files edited during a backup can be reported as mismatches on restore. Hashing roughly doubles source read time for large datasets.
 - Cloud credentials in `.env` (and the rclone token in `rclone.conf`) are an educational convenience, not hardened key management.
-- No complete recovery drill has been executed in this bundled release.
+- The **Verify repository** job reads only a 5% sample of stored data. In the evaluation it detected damaged metadata every time but damaged file contents in fewer than 1 run in 10. Run `restic check --read-data` periodically for a full check.
+- A restore on the original workstation can succeed even when repository metadata is damaged, because Restic reuses its local cache; the same repository then fails to restore on a new computer. Practise restores on a second machine (or with `--no-cache`) to prove recovery after losing the workstation.
+- During a sustained loss of connection, a backup keeps retrying for anywhere from about 2 to 25 minutes before it is reported as failed; other operations wait meanwhile. Stale locks left by such a failure are cleared automatically before the next repository check.
+- See Chapter 4 of the research paper and `experiments/results/2026-12-01/` for the full evaluation evidence.

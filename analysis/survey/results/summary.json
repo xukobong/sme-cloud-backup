@@ -1,0 +1,868 @@
+{
+  "n": 50,
+  "criterion_mean": 2.5,
+  "statements": {
+    "Q1": "Existing backup practices are formally documented.",
+    "Q2": "The business performs data backups regularly.",
+    "Q3": "Backup copies are stored separately from primary business data.",
+    "Q4": "The business has documented procedures for restoring lost data.",
+    "Q5": "Loss of important business data could disrupt business operations.",
+    "Q6": "The business's current backup arrangements are adequate.",
+    "Q7": "Automated backup scheduling would be useful.",
+    "Q8": "Cloud-based backup could improve data protection.",
+    "Q9": "Encryption of backup data is important.",
+    "Q10": "Role-based access control and restricted permissions are important.",
+    "Q11": "The system should maintain backup history and multiple recovery versions.",
+    "Q12": "Restoring selected files or folders is important.",
+    "Q13": "Recovery time should be measured and reported.",
+    "Q14": "The system should verify the integrity of backed-up and restored files.",
+    "Q15": "Affordable operating cost is important when adopting a backup solution.",
+    "Q16": "The proposed system should be easy for non-specialist staff to use.",
+    "Q17": "Unreliable internet connectivity could hinder cloud backup.",
+    "Q18": "Limited staff technical skills could hinder adoption.",
+    "Q19": "The business would consider adopting a suitable cloud backup and recovery system.",
+    "Q20": "Training and technical support would be important for adoption."
+  },
+  "profile": {
+    "Business_Sector": [
+      {
+        "category": "Retail/Trading",
+        "n": 15,
+        "pct": 30.0
+      },
+      {
+        "category": "Education/Training",
+        "n": 14,
+        "pct": 28.0
+      },
+      {
+        "category": "Professional Services",
+        "n": 7,
+        "pct": 14.0
+      },
+      {
+        "category": "Logistics/Transport",
+        "n": 6,
+        "pct": 12.0
+      },
+      {
+        "category": "Hospitality/Food",
+        "n": 4,
+        "pct": 8.0
+      },
+      {
+        "category": "ICT/Technology",
+        "n": 4,
+        "pct": 8.0
+      }
+    ],
+    "Business_Size": [
+      {
+        "category": "Small",
+        "n": 23,
+        "pct": 46.0
+      },
+      {
+        "category": "Micro",
+        "n": 21,
+        "pct": 42.0
+      },
+      {
+        "category": "Medium",
+        "n": 6,
+        "pct": 12.0
+      }
+    ],
+    "Respondent_Role": [
+      {
+        "category": "Owner/Managing Director",
+        "n": 15,
+        "pct": 30.0
+      },
+      {
+        "category": "Manager/Administrator",
+        "n": 15,
+        "pct": 30.0
+      },
+      {
+        "category": "IT/Technical Staff",
+        "n": 12,
+        "pct": 24.0
+      },
+      {
+        "category": "Accounts/Operations Staff",
+        "n": 8,
+        "pct": 16.0
+      }
+    ],
+    "Years_in_Operation": [
+      {
+        "category": "6–10 years",
+        "n": 20,
+        "pct": 40.0
+      },
+      {
+        "category": "2–5 years",
+        "n": 16,
+        "pct": 32.0
+      },
+      {
+        "category": "More than 10 years",
+        "n": 10,
+        "pct": 20.0
+      },
+      {
+        "category": "Less than 2 years",
+        "n": 4,
+        "pct": 8.0
+      }
+    ],
+    "Current_Backup_Method": [
+      {
+        "category": "No consistent method",
+        "n": 19,
+        "pct": 38.0
+      },
+      {
+        "category": "Combination of methods",
+        "n": 10,
+        "pct": 20.0
+      },
+      {
+        "category": "Personal cloud storage",
+        "n": 8,
+        "pct": 16.0
+      },
+      {
+        "category": "Manual USB/external drive",
+        "n": 8,
+        "pct": 16.0
+      },
+      {
+        "category": "Dedicated backup software",
+        "n": 5,
+        "pct": 10.0
+      }
+    ],
+    "Backup_Frequency": [
+      {
+        "category": "Weekly",
+        "n": 14,
+        "pct": 28.0
+      },
+      {
+        "category": "Monthly",
+        "n": 11,
+        "pct": 22.0
+      },
+      {
+        "category": "Daily",
+        "n": 11,
+        "pct": 22.0
+      },
+      {
+        "category": "Irregularly",
+        "n": 10,
+        "pct": 20.0
+      },
+      {
+        "category": "Never",
+        "n": 4,
+        "pct": 8.0
+      }
+    ],
+    "Experienced_Data_Loss_or_Disruption": [
+      {
+        "category": "No",
+        "n": 30,
+        "pct": 60.0
+      },
+      {
+        "category": "Unsure",
+        "n": 10,
+        "pct": 20.0
+      },
+      {
+        "category": "Yes",
+        "n": 10,
+        "pct": 20.0
+      }
+    ],
+    "Internet_Reliability": [
+      {
+        "category": "Sometimes unreliable",
+        "n": 20,
+        "pct": 40.0
+      },
+      {
+        "category": "Mostly reliable",
+        "n": 16,
+        "pct": 32.0
+      },
+      {
+        "category": "Frequently unreliable",
+        "n": 8,
+        "pct": 16.0
+      },
+      {
+        "category": "Reliable",
+        "n": 6,
+        "pct": 12.0
+      }
+    ],
+    "Cloud_Service_Use": [
+      {
+        "category": "Currently use cloud services",
+        "n": 22,
+        "pct": 44.0
+      },
+      {
+        "category": "Do not currently use cloud services",
+        "n": 17,
+        "pct": 34.0
+      },
+      {
+        "category": "Previously used cloud services",
+        "n": 11,
+        "pct": 22.0
+      }
+    ]
+  },
+  "items": {
+    "Q1": {
+      "n": 50,
+      "SA": 8,
+      "A": 9,
+      "D": 17,
+      "SD": 16,
+      "agree_pct": 34.0,
+      "mean": 2.18,
+      "sd": 1.063110568865089,
+      "median": 2.0,
+      "decision": "Disagreed"
+    },
+    "Q2": {
+      "n": 50,
+      "SA": 5,
+      "A": 13,
+      "D": 21,
+      "SD": 11,
+      "agree_pct": 36.0,
+      "mean": 2.24,
+      "sd": 0.9160696881075084,
+      "median": 2.0,
+      "decision": "Disagreed"
+    },
+    "Q3": {
+      "n": 50,
+      "SA": 6,
+      "A": 13,
+      "D": 17,
+      "SD": 14,
+      "agree_pct": 38.0,
+      "mean": 2.22,
+      "sd": 0.9957050624700928,
+      "median": 2.0,
+      "decision": "Disagreed"
+    },
+    "Q4": {
+      "n": 50,
+      "SA": 3,
+      "A": 9,
+      "D": 18,
+      "SD": 20,
+      "agree_pct": 24.0,
+      "mean": 1.9,
+      "sd": 0.9091372900969896,
+      "median": 2.0,
+      "decision": "Disagreed"
+    },
+    "Q5": {
+      "n": 50,
+      "SA": 28,
+      "A": 18,
+      "D": 3,
+      "SD": 1,
+      "agree_pct": 92.0,
+      "mean": 3.46,
+      "sd": 0.7059513771774764,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q6": {
+      "n": 50,
+      "SA": 5,
+      "A": 15,
+      "D": 18,
+      "SD": 12,
+      "agree_pct": 40.0,
+      "mean": 2.26,
+      "sd": 0.943506270054764,
+      "median": 2.0,
+      "decision": "Disagreed"
+    },
+    "Q7": {
+      "n": 50,
+      "SA": 31,
+      "A": 18,
+      "D": 1,
+      "SD": 0,
+      "agree_pct": 98.0,
+      "mean": 3.6,
+      "sd": 0.5345224838248488,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q8": {
+      "n": 50,
+      "SA": 22,
+      "A": 18,
+      "D": 8,
+      "SD": 2,
+      "agree_pct": 80.0,
+      "mean": 3.2,
+      "sd": 0.8571428571428571,
+      "median": 3.0,
+      "decision": "Agreed"
+    },
+    "Q9": {
+      "n": 50,
+      "SA": 42,
+      "A": 5,
+      "D": 3,
+      "SD": 0,
+      "agree_pct": 94.0,
+      "mean": 3.78,
+      "sd": 0.5454823740581938,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q10": {
+      "n": 50,
+      "SA": 34,
+      "A": 14,
+      "D": 2,
+      "SD": 0,
+      "agree_pct": 96.0,
+      "mean": 3.64,
+      "sd": 0.5627918743883489,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q11": {
+      "n": 50,
+      "SA": 23,
+      "A": 23,
+      "D": 4,
+      "SD": 0,
+      "agree_pct": 92.0,
+      "mean": 3.38,
+      "sd": 0.6353530273696311,
+      "median": 3.0,
+      "decision": "Agreed"
+    },
+    "Q12": {
+      "n": 50,
+      "SA": 30,
+      "A": 15,
+      "D": 4,
+      "SD": 1,
+      "agree_pct": 90.0,
+      "mean": 3.48,
+      "sd": 0.7351245903010633,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q13": {
+      "n": 50,
+      "SA": 29,
+      "A": 18,
+      "D": 3,
+      "SD": 0,
+      "agree_pct": 94.0,
+      "mean": 3.52,
+      "sd": 0.6141195788629907,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q14": {
+      "n": 50,
+      "SA": 31,
+      "A": 14,
+      "D": 3,
+      "SD": 2,
+      "agree_pct": 90.0,
+      "mean": 3.48,
+      "sd": 0.7886956423909863,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q15": {
+      "n": 50,
+      "SA": 36,
+      "A": 12,
+      "D": 1,
+      "SD": 1,
+      "agree_pct": 96.0,
+      "mean": 3.66,
+      "sd": 0.6262945776223706,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q16": {
+      "n": 50,
+      "SA": 27,
+      "A": 18,
+      "D": 3,
+      "SD": 2,
+      "agree_pct": 90.0,
+      "mean": 3.4,
+      "sd": 0.7824607964359516,
+      "median": 4.0,
+      "decision": "Agreed"
+    },
+    "Q17": {
+      "n": 50,
+      "SA": 21,
+      "A": 19,
+      "D": 7,
+      "SD": 3,
+      "agree_pct": 80.0,
+      "mean": 3.16,
+      "sd": 0.8889342392059455,
+      "median": 3.0,
+      "decision": "Agreed"
+    },
+    "Q18": {
+      "n": 50,
+      "SA": 15,
+      "A": 20,
+      "D": 9,
+      "SD": 6,
+      "agree_pct": 70.0,
+      "mean": 2.88,
+      "sd": 0.9822921964383478,
+      "median": 3.0,
+      "decision": "Agreed"
+    },
+    "Q19": {
+      "n": 50,
+      "SA": 22,
+      "A": 17,
+      "D": 7,
+      "SD": 4,
+      "agree_pct": 78.0,
+      "mean": 3.14,
+      "sd": 0.9478224237370497,
+      "median": 3.0,
+      "decision": "Agreed"
+    },
+    "Q20": {
+      "n": 50,
+      "SA": 27,
+      "A": 19,
+      "D": 2,
+      "SD": 2,
+      "agree_pct": 92.0,
+      "mean": 3.42,
+      "sd": 0.7583548251421142,
+      "median": 4.0,
+      "decision": "Agreed"
+    }
+  },
+  "summary_sheet_mismatches": [],
+  "alpha": {
+    "Current backup practice": {
+      "items": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q6"
+      ],
+      "alpha": -0.16831683168316847
+    },
+    "Importance of proposed system features": {
+      "items": [
+        "Q7",
+        "Q8",
+        "Q9",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16"
+      ],
+      "alpha": 0.04501039797168316
+    },
+    "Perceived adoption barriers": {
+      "items": [
+        "Q17",
+        "Q18"
+      ],
+      "alpha": -0.32683982683982693
+    }
+  },
+  "construct_means": {
+    "Current backup practice": 2.16,
+    "Importance of proposed system features": 3.514,
+    "Perceived adoption barriers": 3.02
+  },
+  "sme_only": {
+    "n": 29,
+    "items": {
+      "Q1": {
+        "n": 29,
+        "SA": 4,
+        "A": 4,
+        "D": 12,
+        "SD": 9,
+        "agree_pct": 27.586206896551722,
+        "mean": 2.103448275862069,
+        "sd": 1.0122403577569514,
+        "median": 2,
+        "decision": "Disagreed"
+      },
+      "Q2": {
+        "n": 29,
+        "SA": 4,
+        "A": 6,
+        "D": 12,
+        "SD": 7,
+        "agree_pct": 34.48275862068966,
+        "mean": 2.2413793103448274,
+        "sd": 0.9876079475824802,
+        "median": 2,
+        "decision": "Disagreed"
+      },
+      "Q3": {
+        "n": 29,
+        "SA": 4,
+        "A": 8,
+        "D": 8,
+        "SD": 9,
+        "agree_pct": 41.37931034482759,
+        "mean": 2.2413793103448274,
+        "sd": 1.0574623402207861,
+        "median": 2,
+        "decision": "Disagreed"
+      },
+      "Q4": {
+        "n": 29,
+        "SA": 2,
+        "A": 7,
+        "D": 11,
+        "SD": 9,
+        "agree_pct": 31.03448275862069,
+        "mean": 2.0689655172413794,
+        "sd": 0.9231558637459185,
+        "median": 2,
+        "decision": "Disagreed"
+      },
+      "Q5": {
+        "n": 29,
+        "SA": 15,
+        "A": 13,
+        "D": 1,
+        "SD": 0,
+        "agree_pct": 96.55172413793103,
+        "mean": 3.4827586206896552,
+        "sd": 0.5744991393237625,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q6": {
+        "n": 29,
+        "SA": 3,
+        "A": 12,
+        "D": 9,
+        "SD": 5,
+        "agree_pct": 51.724137931034484,
+        "mean": 2.4482758620689653,
+        "sd": 0.909717652294684,
+        "median": 3,
+        "decision": "Disagreed"
+      },
+      "Q7": {
+        "n": 29,
+        "SA": 18,
+        "A": 10,
+        "D": 1,
+        "SD": 0,
+        "agree_pct": 96.55172413793103,
+        "mean": 3.586206896551724,
+        "sd": 0.5680317759792735,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q8": {
+        "n": 29,
+        "SA": 12,
+        "A": 8,
+        "D": 8,
+        "SD": 1,
+        "agree_pct": 68.96551724137932,
+        "mean": 3.0689655172413794,
+        "sd": 0.9231558637459185,
+        "median": 3,
+        "decision": "Agreed"
+      },
+      "Q9": {
+        "n": 29,
+        "SA": 22,
+        "A": 5,
+        "D": 2,
+        "SD": 0,
+        "agree_pct": 93.10344827586206,
+        "mean": 3.689655172413793,
+        "sd": 0.6037648712076858,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q10": {
+        "n": 29,
+        "SA": 19,
+        "A": 10,
+        "D": 0,
+        "SD": 0,
+        "agree_pct": 100.0,
+        "mean": 3.6551724137931036,
+        "sd": 0.4837252813149745,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q11": {
+        "n": 29,
+        "SA": 11,
+        "A": 15,
+        "D": 3,
+        "SD": 0,
+        "agree_pct": 89.65517241379311,
+        "mean": 3.2758620689655173,
+        "sd": 0.6489855668732951,
+        "median": 3,
+        "decision": "Agreed"
+      },
+      "Q12": {
+        "n": 29,
+        "SA": 17,
+        "A": 9,
+        "D": 3,
+        "SD": 0,
+        "agree_pct": 89.65517241379311,
+        "mean": 3.4827586206896552,
+        "sd": 0.6876819060735033,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q13": {
+        "n": 29,
+        "SA": 21,
+        "A": 7,
+        "D": 1,
+        "SD": 0,
+        "agree_pct": 96.55172413793103,
+        "mean": 3.689655172413793,
+        "sd": 0.5413902920037097,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q14": {
+        "n": 29,
+        "SA": 15,
+        "A": 11,
+        "D": 1,
+        "SD": 2,
+        "agree_pct": 89.65517241379311,
+        "mean": 3.3448275862068964,
+        "sd": 0.8567322497625797,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q15": {
+        "n": 29,
+        "SA": 19,
+        "A": 9,
+        "D": 0,
+        "SD": 1,
+        "agree_pct": 96.55172413793103,
+        "mean": 3.586206896551724,
+        "sd": 0.6822882392210131,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q16": {
+        "n": 29,
+        "SA": 16,
+        "A": 12,
+        "D": 1,
+        "SD": 0,
+        "agree_pct": 96.55172413793103,
+        "mean": 3.5172413793103448,
+        "sd": 0.5744991393237625,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q17": {
+        "n": 29,
+        "SA": 15,
+        "A": 8,
+        "D": 3,
+        "SD": 3,
+        "agree_pct": 79.3103448275862,
+        "mean": 3.206896551724138,
+        "sd": 1.013456262528933,
+        "median": 4,
+        "decision": "Agreed"
+      },
+      "Q18": {
+        "n": 29,
+        "SA": 7,
+        "A": 12,
+        "D": 7,
+        "SD": 3,
+        "agree_pct": 65.51724137931035,
+        "mean": 2.793103448275862,
+        "sd": 0.9403384779971361,
+        "median": 3,
+        "decision": "Agreed"
+      },
+      "Q19": {
+        "n": 29,
+        "SA": 13,
+        "A": 11,
+        "D": 2,
+        "SD": 3,
+        "agree_pct": 82.75862068965517,
+        "mean": 3.1724137931034484,
+        "sd": 0.9661767627850573,
+        "median": 3,
+        "decision": "Agreed"
+      },
+      "Q20": {
+        "n": 29,
+        "SA": 16,
+        "A": 11,
+        "D": 1,
+        "SD": 1,
+        "agree_pct": 93.10344827586206,
+        "mean": 3.4482758620689653,
+        "sd": 0.7361195019711583,
+        "median": 4,
+        "decision": "Agreed"
+      }
+    }
+  },
+  "decision_changes_sme_only": [],
+  "crosstabs": {
+    "method_by_frequency": {
+      "No consistent method": {
+        "Irregularly": 5,
+        "Monthly": 5,
+        "Daily": 4,
+        "Never": 2,
+        "Weekly": 3
+      },
+      "Combination of methods": {
+        "Weekly": 5,
+        "Daily": 3,
+        "Never": 1,
+        "Irregularly": 1
+      },
+      "Dedicated backup software": {
+        "Irregularly": 3,
+        "Daily": 1,
+        "Weekly": 1
+      },
+      "Personal cloud storage": {
+        "Never": 1,
+        "Monthly": 3,
+        "Weekly": 2,
+        "Daily": 1,
+        "Irregularly": 1
+      },
+      "Manual USB/external drive": {
+        "Weekly": 3,
+        "Monthly": 3,
+        "Daily": 2
+      }
+    },
+    "internet_by_Q17": {
+      "Frequently unreliable": {
+        "n": 8,
+        "agree": 5
+      },
+      "Mostly reliable": {
+        "n": 16,
+        "agree": 14
+      },
+      "Reliable": {
+        "n": 6,
+        "agree": 4
+      },
+      "Sometimes unreliable": {
+        "n": 20,
+        "agree": 17
+      }
+    },
+    "loss_by_Q6": {
+      "No": {
+        "n": 30,
+        "agree": 15
+      },
+      "Unsure": {
+        "n": 10,
+        "agree": 2
+      },
+      "Yes": {
+        "n": 10,
+        "agree": 3
+      }
+    },
+    "cloud_use_by_Q19": {
+      "Previously used cloud services": {
+        "n": 11,
+        "agree": 10
+      },
+      "Currently use cloud services": {
+        "n": 22,
+        "agree": 17
+      },
+      "Do not currently use cloud services": {
+        "n": 17,
+        "agree": 12
+      }
+    }
+  },
+  "screening": {
+    "missing_values": 0,
+    "distinct_patterns": 50,
+    "straightliners": 0,
+    "mean_inter_item_r": 0.004130861006192384,
+    "min_inter_item_r": -0.3284020648681061,
+    "max_inter_item_r": 0.4269328458554569,
+    "Q2_regular_among_never_or_irregular": [
+      7,
+      14
+    ],
+    "Q2_regular_among_daily": [
+      4,
+      11
+    ],
+    "Q3_separate_among_never": [
+      3,
+      4
+    ],
+    "Q17_internet_hinders_among_reliable": [
+      4,
+      6
+    ],
+    "Q17_internet_hinders_among_unreliable": [
+      22,
+      28
+    ]
+  },
+  "no_offsite_or_irregular": 14
+}

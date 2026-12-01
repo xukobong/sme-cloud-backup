@@ -146,6 +146,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
 
 The contract and integrity tests do not require Restic. `tests/test_end_to_end.py` runs real backup, restore and verification trials (scenarios T1–T5, T8 and a tampered-restore check) in a temporary directory when Restic is on `PATH`, and is skipped otherwise.
 
+## Evaluation (Chapter 4 of the paper)
+
+The `experiments/` folder reproduces the controlled evaluation reported in the research paper: seeded synthetic datasets, scenarios T1–T8 run against fresh app instances, a manual full-copy baseline, connectivity and access tests, repository-damage detection and scheduling. The raw records, summary statistics, figures and screenshots used in the paper are in `experiments/results/2026-12-01/`. See [experiments/README.md](experiments/README.md) to repeat the trials locally or against Backblaze B2.
+
 ## Structure
 
 ```text
@@ -164,7 +168,8 @@ sme-cloud-backup/
 │   ├── src/main.tsx     # React dashboard
 │   └── src/styles.css   # Styling and responsive layout
 ├── scripts/             # Windows setup, start, test scripts
-├── docs/                # System architecture, research and roadmap
+├── experiments/         # Evaluation harness and recorded results (Chapter 4)
+├── docs/                # System architecture, research paper and roadmap
 ├── sample-data/         # Harmless test file
 ├── .env.example
 └── README.md

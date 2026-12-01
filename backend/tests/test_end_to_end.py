@@ -77,3 +77,36 @@ def test_tampered_restore_fails_verification(tmp_path: Path, monkeypatch):
         result = run(client, 'POST', '/api/restore', json={'snapshot_id': snapshot_id})
         assert result['status'] == 'failed'
         assert result['details']['verification']['mismatched'] == 1
+
+
+def test_check_succeeds_after_interrupted_backup_left_a_stale_lock(tmp_path: Path):
+    """A lock left by a backup that died (e.g. lost connection) must not block verification."""
+    import secrets
+    import signal
+    import subprocess
+    import time as _t
+    from app.settings import restic_env
+    source = tmp_path / 'lock-source'
+    source.mkdir()
+    (source / 'a.txt').write_text('data')
+    with TestClient(app) as client:
+        client.put('/api/config', json={'source_path': str(source), 'schedule_minutes': 1440,
+                                        'scheduled_enabled': False})
+        run(client, 'POST', '/api/repository/init')
+        assert run(client, 'POST', '/api/backup')['status'] == 'completed'
+        # Simulate a backup process that dies while holding its lock (as after a lost
+        # connection or a crash): start a backup and kill it once its lock file exists.
+        env = restic_env()
+        repo = Path(env['RESTIC_REPOSITORY'])
+        big = source / 'big.bin'
+        big.write_bytes(secrets.token_bytes(64 * 1024 * 1024))
+        proc = subprocess.Popen(['restic', 'backup', str(source)], env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(200):
+            if any((repo / 'locks').iterdir()):
+                break
+            _t.sleep(0.02)
+        proc.send_signal(signal.SIGKILL)
+        proc.wait()
+        assert any((repo / 'locks').iterdir()), 'expected a stale lock to remain'
+        assert run(client, 'POST', '/api/verify')['status'] == 'completed'
