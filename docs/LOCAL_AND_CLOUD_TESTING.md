@@ -1,7 +1,12 @@
-# Local testing and Cloudflare R2 guide
+# Local and cloud backup testing guide
 
-This guide walks through a complete local backup and restore test, then configures the app to use a Cloudflare R2 bucket through its S3-compatible API. The app is a local-first academic prototype: keep the API on `127.0.0.1`, use disposable test data, and do not expose it to the internet.
+This guide walks through a complete local backup and restore test. It then repeats the trials against a free off-site cloud repository: Backblaze B2, or Google Drive through rclone.
 
+The app is a local-first academic prototype:
+
+- keep the API on `127.0.0.1`;
+- use disposable test data;
+- do not expose the app to the internet.
 ## Before you begin
 
 - Complete the [Windows setup and local run instructions](../README.md#windows-setup).
@@ -80,84 +85,74 @@ Select **Verify repository** and wait for the job to complete. This app runs `re
 
 The optional contract-test command is documented in the README. Those API tests do not replace this Restic end-to-end backup and restore procedure.
 
-## Part 2: Create and configure Cloudflare R2
 
-This app uses Restic's S3-compatible backend. R2 supplies an S3 API endpoint and credentials; Restic encrypts repository data before sending it. R2 is a separate repository from the local test repository. Existing local snapshots are not copied or made visible by changing the endpoint; the source must be backed up again after switching.
+## Part 2: Test backup and recovery from the cloud
 
-### 1. Create a private R2 bucket
+The cloud repository is separate from the local one. Snapshots are **not** copied when you switch; you back up the source again.
 
-1. Sign in to the Cloudflare dashboard and open **Storage & databases > R2 > Overview**.
-2. Create a bucket with a unique name. Record the exact bucket name and location. Leave public access disabled; this app connects using the S3 API and does not need a public bucket or `r2.dev` URL.
-3. If you created a jurisdiction-specific bucket, record its jurisdiction because it requires a matching endpoint hostname.
+### 1. Connect the cloud repository
 
-### 2. Create bucket-scoped S3 credentials
+Follow [CLOUD_STORAGE_SETUP.md](CLOUD_STORAGE_SETUP.md):
 
-1. In R2 **Overview**, open **Manage** in the API Tokens section.
-2. Create an R2 API token (account or user token) with **Object Read & Write** permission, scoped to this bucket only.
-3. Copy the Access Key ID and Secret Access Key when displayed, and store them securely. Cloudflare does not show the secret again later.
-4. Record the S3 API endpoint. For a standard bucket it is `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. Use the jurisdiction-specific endpoint for a jurisdictional bucket, as documented by Cloudflare.
+- **Option A:** Backblaze B2.
+- **Option B:** Google Drive through rclone.
 
-These are R2 S3 credentials, not a general Cloudflare API token. Do not paste them into the React frontend, commit them, or include them in screenshots or support logs.
+Both are free and need no payment details. Finish with the guide's "Connect and run the first cloud backup" section:
 
-### 3. Set the backend environment
+1. Health reports `storage_mode: cloud` and the provider name.
+2. **Initialize repository** completes once.
 
-Stop the backend with `Ctrl+C` in its terminal. In the project root, edit the local `.env` file (not `.env.example`) and set:
+If initialization fails, do not keep re-initializing and do not delete objects in the bucket or folder. Read the error in **Activity log** and use the setup guide's troubleshooting table. Keep keys out of any error report or screenshot.
 
-```dotenv
-RESTIC_REPOSITORY=s3:https://<ACCOUNT_ID>.r2.cloudflarestorage.com/<BUCKET_NAME>
-AWS_ACCESS_KEY_ID=<R2_ACCESS_KEY_ID>
-AWS_SECRET_ACCESS_KEY=<R2_SECRET_ACCESS_KEY>
-AWS_DEFAULT_REGION=auto
-```
+### 2. Back up and verify recovery from the cloud
 
-Replace the placeholders with your account ID, exact bucket name, and the R2 credentials. For a jurisdictional bucket, replace the hostname with its required jurisdiction-specific endpoint. R2's S3 region is `auto`.
-
-Leave `RESTIC_PASSWORD_FILE` unset unless you deliberately need a different location. The app defaults to `runtime/restic-password.txt`; retaining that file keeps the same Restic password available for local and R2 repositories. Do not regenerate or replace it. `.env` is loaded when the backend starts, so restart the backend after editing it.
-
-### 4. Initialize a new R2 repository
-
-1. Start the backend and frontend again using the README's two-terminal instructions.
-2. Check `http://127.0.0.1:8000/api/health`. The dashboard/API should report `storage_mode: cloud` and a configured password file.
-3. Treat this as a configuration check only: cloud mode is inferred from the `s3:` repository URL and does not prove the credentials or bucket are reachable.
-4. In **Operations**, select **Initialize repository** once for the R2 repository. Wait for a successful job in **Activity log**.
-
-If the initialization fails, do not repeatedly initialize or delete bucket objects. Check the endpoint, bucket spelling, R2 token scope, credentials, network access, and Restic error in the job log. Keep credentials out of any error report.
-
-### 5. Back up to R2 and verify recovery
-
-1. Confirm the source directory still points to the disposable `runtime/local-test-source` folder.
-2. Select **Start backup** and wait for a completed job. This writes a new snapshot to R2; it does not transfer snapshots from `runtime/repository`.
-3. Open **Recovery points** and confirm the R2 snapshot is listed.
+1. Confirm the source directory still points to the disposable `runtime\local-test-source` folder.
+2. Select **Start backup** and wait for a completed job. This writes a new snapshot to the cloud.
+3. Open **Recovery points** and confirm the cloud snapshot is listed.
 4. Select **Verify repository** and wait for the sampled Restic check to complete.
-5. Restore the R2 snapshot to a new app-managed folder under `runtime/restored`. Confirm `test.txt` content and SHA-256 match the source.
-6. Change the file to `version C`, create another R2 backup, then restore both the previous and new snapshots and compare their contents/hashes.
-7. In the Cloudflare dashboard, confirm that objects have appeared in the intended bucket. Restic object names are internal repository data; do not edit or remove them manually.
+5. Restore the snapshot. The job should report **Integrity PASSED**. Also confirm `test.txt` content and its SHA-256 hash yourself.
+6. Change the file to `version C` and create another backup. Restore both the previous and the new snapshot, and compare contents and hashes.
+7. Simulate loss of the working copy (paper scenario T5):
+   1. Rename the source folder, for example to `local-test-source.bak`.
+   2. Restore the latest snapshot.
+   3. Confirm every file is recovered from the cloud.
+   4. Rename the folder back.
+8. In the provider's web interface, confirm the encrypted Restic objects exist: Backblaze **Browse Files**, or the Drive folder. Never edit or remove them by hand.
 
-### R2 test pass criteria
+### 3. Free-tier awareness
 
-- The Cloudflare bucket remains private and the token is scoped to that bucket.
-- The app can initialize the R2 repository, write snapshots, list them, run the sampled check, and restore them.
-- Restored files match the expected content and hashes; restores do not overwrite the source.
-- The local repository remains intact until the R2 restore has been independently checked.
+- Keep the total repository size, shown in the **Repository storage** tile, well under the free allowance: 10 GB on Backblaze B2, or your free Google Drive space.
+- A job that fails with a cap, quota or rate-limit message is a free-tier constraint, not an application fault.
+  - Record it in the experiment log.
+  - Retry after the daily reset.
+  - Report it in the evaluation (paper scenario T6 covers connectivity failures).
+
+### Cloud test pass criteria
+
+- The bucket is private (B2) or the remote uses the `drive.file` scope (Drive), and the credentials are limited to that bucket or remote.
+- The app can initialize the cloud repository, write snapshots, list them, run the sampled check and restore them.
+- Restored files match the expected content and hashes, and restores never overwrite the source.
+- The local repository stays intact until the cloud restore has been independently checked.
 
 ## Switch back to the local repository
 
-Stop the backend. In `.env`, comment out or remove `RESTIC_REPOSITORY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_DEFAULT_REGION`, then restart the backend. With no repository override, the app uses `runtime/repository`. R2 data remains in the R2 bucket; switching modes does not copy or delete either repository.
+1. Stop the backend.
+2. In `.env`, comment out the cloud lines: `RESTIC_REPOSITORY`, and any `AWS_...` lines.
+3. Restart the backend. With no repository override, the app uses `runtime/repository`.
+
+Cloud data stays where it is. Switching modes never copies or deletes data in either repository.
 
 ## Troubleshooting
 
 | Symptom | Checks |
 | --- | --- |
-| `AccessDenied` or signature/authentication error | Confirm both R2 credentials, that they were copied without extra spaces, token expiration/revocation, and Object Read & Write scope for the correct bucket. |
-| `NoSuchBucket` or bucket not found | Confirm the exact bucket name and account endpoint; a jurisdiction-specific bucket must use its jurisdiction endpoint. |
-| Health reports cloud, but operations fail | Health reports the configured `s3:` mode; it does not test R2 connectivity. Review the Restic job error and validate credentials, endpoint, bucket, network and Restic password. |
-| R2 shows no snapshots after switching from local | Local and R2 are separate repositories. Initialize R2 and run a fresh backup from the source. |
-| `wrong password` or repository password error | Confirm `runtime/restic-password.txt` still contains the original password. R2 API credentials and the Restic repository password are different secrets. |
-| Snapshot is listed but restored contents do not match | Restore the intended snapshot, find the file under that job's new restore directory, and compare file content/hash with the saved expected values. |
+| Health reports cloud, but operations fail | Health only reads the configured address; it does not test connectivity. Read the Restic error in **Activity log** and use the troubleshooting table in [CLOUD_STORAGE_SETUP.md](CLOUD_STORAGE_SETUP.md#troubleshooting). |
+| No snapshots after switching from local | Local and cloud are separate repositories. Initialize the cloud repository and run a fresh backup. |
+| `wrong password` or repository password error | Confirm `runtime/restic-password.txt` still contains the original password. Cloud keys and the Restic password are different secrets. |
+| Snapshot listed but restored contents do not match | The restore job reports **Integrity FAILED** with counts of mismatched or missing files. Confirm the intended snapshot was restored, and compare against the hashes saved for that version. |
 
 ## References
 
-- [Cloudflare R2 S3 getting started](https://developers.cloudflare.com/r2/get-started/s3/)
-- [Cloudflare R2 authentication and token permissions](https://developers.cloudflare.com/r2/api/tokens/)
-- [Cloudflare R2 S3 API compatibility and region](https://developers.cloudflare.com/r2/api/s3/api/)
-- [Restic: preparing a repository and S3-compatible storage](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
+- [Restic: preparing a repository (S3-compatible and rclone)](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
+- [Backblaze B2 pricing](https://www.backblaze.com/cloud-storage/pricing)
+- [rclone Google Drive backend](https://rclone.org/drive/)

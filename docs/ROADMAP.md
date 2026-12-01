@@ -13,13 +13,13 @@
 
 ## Milestone 2 — offsite cloud connectivity
 
-- Create private R2 bucket with bucket-scoped API credentials
-- Initialize a separate Restic repository using R2 S3 endpoint
+- Create a private Backblaze B2 bucket with a bucket-restricted application key (free, no payment details); Google Drive through rclone as fallback
+- Initialize a separate Restic repository using the B2 S3-compatible endpoint
 - Test backup and restore under normal connectivity
 - Simulate network interruption and capture accurate failures
 - Add bounded retries with exponential backoff and operation progress
 
-**Acceptance test:** restore a test file to the local machine from the remote R2 repository, including after removing the local working copy.
+**Acceptance test:** restore a test file to the local machine from the remote cloud repository, including after removing the local working copy.
 
 ## Milestone 3 — functionality and security improvements
 

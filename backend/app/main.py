@@ -49,12 +49,29 @@ app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http:
                    allow_credentials=False, allow_methods=['GET','POST','PUT'],
                    allow_headers=['Content-Type'])
 
+def storage_provider(repository: str) -> str | None:
+    """Name the off-site provider from the Restic repository address; None means a local path."""
+    lowered = repository.lower()
+    if lowered.startswith('rclone:'):
+        return 'Google Drive (rclone)' if 'drive' in lowered.split(':')[1] else 'rclone remote'
+    if lowered.startswith('b2:') or 'backblazeb2.com' in lowered:
+        return 'Backblaze B2'
+    if 'r2.cloudflarestorage.com' in lowered:
+        return 'Cloudflare R2'
+    if lowered.startswith(('s3:', 'sftp:', 'rest:', 'azure:', 'gs:', 'swift:')):
+        return 'Remote (' + lowered.split(':')[0] + ')'
+    return None
+
+
 @app.get('/api/health')
 def health():
     env = restic_env()
+    provider = storage_provider(env['RESTIC_REPOSITORY'])
+    # A configuration check only: it does not prove the cloud repository is reachable.
     return {'status':'ok','restic_installed':bool(restic.executable()),
             'password_configured':Path(env['RESTIC_PASSWORD_FILE']).is_file(),
-            'storage_mode':'cloud' if env['RESTIC_REPOSITORY'].startswith('s3:') else 'local',
+            'storage_mode':'cloud' if provider else 'local',
+            'storage_provider':provider,
             'data_directory':str(DATA_DIR)}
 
 @app.get('/api/config', response_model=Configuration)
