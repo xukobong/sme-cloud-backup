@@ -1,0 +1,22 @@
+{
+  "files": 600,
+  "bytes": 81886106,
+  "by_category": {
+    "photos": {
+      "files": 180,
+      "bytes": 40346016
+    },
+    "archives": {
+      "files": 20,
+      "bytes": 20143937
+    },
+    "spreadsheets": {
+      "files": 140,
+      "bytes": 9492215
+    },
+    "documents": {
+      "files": 260,
+      "bytes": 11903938
+    }
+  }
+}

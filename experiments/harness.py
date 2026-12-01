@@ -54,7 +54,9 @@ class App:
             self.password_file.write_text(os.urandom(32).hex(), encoding='utf-8')
         self.repository = repository or str(workdir / 'repository')
         self.port = free_port()
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('RESTIC_', 'AWS_'))}
+        # Drop inherited RESTIC_* settings so each trial uses only its own repository and password;
+        # AWS_* credentials are kept so the core trials can also run against S3-compatible storage.
+        env = {k: v for k, v in os.environ.items() if not k.startswith('RESTIC_')}
         env.update({'BACKUP_APP_DATA_DIR': str(self.data), 'RESTIC_REPOSITORY': self.repository,
                     'RESTIC_PASSWORD_FILE': str(self.password_file),
                     # A per-trial cache makes every trial start cold, like a newly installed workstation.

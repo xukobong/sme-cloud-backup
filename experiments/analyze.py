@@ -129,8 +129,15 @@ def analyse(out: Path) -> dict:
     t6 = load(out, 't6')
     s['t6'] = {}
     for variant in ('transient', 'sustained'):
-        rows = [r for r in t6 if r['variant'] == variant]
+        every = [r for r in t6 if r['variant'] == variant]
+        # A trial only tests interruption if the backup was still running when the connection was cut.
+        # (The harness waits for the job outcome straight after the cut in the sustained variant, so an
+        # outcome within half a second means the job had already finished.)
+        not_exercised = [r for r in every if variant == 'sustained' and r['interrupted_status'] == 'completed'
+                         and r['seconds_after_cut'] < 0.5]
+        rows = [r for r in every if r not in not_exercised]
         s['t6'][variant] = {
+            'runs': len(every), 'not_exercised': len(not_exercised),
             'n': len(rows),
             'interrupted_completed': sum(r['interrupted_status'] == 'completed' for r in rows),
             'interrupted_failed': sum(r['interrupted_status'] == 'failed' for r in rows),
@@ -160,6 +167,20 @@ def analyse(out: Path) -> dict:
         'full_read_detected': sum(bool(r['full_read_detected']) for r in t8b),
         'pack_count': describe([r['pack_count'] for r in t8b]),
     }
+    t8c = load(out, 't8c')
+    s['t8c'] = {}
+    for kind in ('tree', 'data'):
+        rows = [r for r in t8c if r['damaged_type'] == kind]
+        s['t8c'][kind] = {
+            'n': len(rows),
+            'sampled_checks': sum(r['sampled_checks'] for r in rows),
+            'sampled_detected': sum(r['sampled_detected'] for r in rows),
+            'app_restore_failed': sum(r['app_restore_status'] == 'failed' for r in rows),
+            'app_restore_verified': sum(bool(r['app_restore_verified']) for r in rows),
+            'nocache_restore_failed': sum(bool(r['nocache_restore_failed']) for r in rows),
+            'full_read_detected': sum(bool(r['full_read_detected']) for r in rows),
+            'false_success': sum(r['app_restore_status'] == 'completed' and not r['app_restore_verified'] for r in rows),
+        }
     sched = load(out, 'schedule')
     if sched:
         rec = sched[0]
@@ -186,7 +207,7 @@ def figures(out: Path, s: dict):
     x = range(len(names))
     blue, grey, orange = '#2a5a8a', '#9aa5b1', '#c26a2a'
 
-    # Figure 4.1 backup duration, initial vs incremental
+    # Figure 4.4 backup duration, initial vs incremental
     fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
     w = 0.36
     for off, key, colour, label in ((-w/2, 't1_seconds', blue, 'T1 initial backup'), (w/2, 't2_seconds', grey, 'T2 repeat backup after ~5% changes')):
@@ -196,10 +217,9 @@ def figures(out: Path, s: dict):
     ax.set_xticks(list(x), [f"{n}\n({per[n]['source_mb']['mean']:.0f} MB)" for n in names])
     ax.set_ylabel('Job duration (s)')
     ax.legend(frameon=False, fontsize=8)
-    ax.set_title('Backup job duration by dataset (mean, 95% CI)', fontsize=10)
-    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_1_backup_duration.png'); plt.close(fig)
+    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_4_backup_duration.png'); plt.close(fig)
 
-    # Figure 4.2 storage: two full copies vs restic repository after two snapshots
+    # Figure 4.5 storage: two full copies vs restic repository after two snapshots
     fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
     for off, key, colour, label in ((-w/2, 'baseline_storage_mb', grey, 'Manual baseline: two full copies'),
                                     (w/2, 'repo_t2_mb', blue, 'Recoverly repository: two snapshots')):
@@ -207,10 +227,9 @@ def figures(out: Path, s: dict):
     ax.set_xticks(list(x), names)
     ax.set_ylabel('Storage consumed (MB)')
     ax.legend(frameon=False, fontsize=8)
-    ax.set_title('Storage after T1 and T2', fontsize=10)
-    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_2_storage.png'); plt.close(fig)
+    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_5_storage.png'); plt.close(fig)
 
-    # Figure 4.3 restore duration per scenario
+    # Figure 4.6 restore duration per scenario
     fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
     w = 0.26
     for off, key, colour, label in ((-w, 't3_seconds', '#6b8fb3', 'T3 deleted file'),
@@ -222,8 +241,7 @@ def figures(out: Path, s: dict):
     ax.set_xticks(list(x), names)
     ax.set_ylabel('Restore job duration incl. verification (s)')
     ax.legend(frameon=False, fontsize=8)
-    ax.set_title('Verified restoration time by scenario (mean, 95% CI)', fontsize=10)
-    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_3_restore_duration.png'); plt.close(fig)
+    fig.tight_layout(); fig.savefig(fig_dir / 'fig4_6_restore_duration.png'); plt.close(fig)
 
 
 def tables(out: Path, s: dict):

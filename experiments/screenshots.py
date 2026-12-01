@@ -53,6 +53,8 @@ def main(out: Path):
             page.click('text=Activity log')
             page.wait_for_timeout(1500)
             page.screenshot(path=str(out / 'screen_activity_log.png'))
+            page.locator('section.panel', has_text='Execution history').screenshot(
+                path=str(out / 'screen_activity_history.png'))
             browser.close()
     finally:
         app.stop()

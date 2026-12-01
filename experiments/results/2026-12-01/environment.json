@@ -1,0 +1,11 @@
+{
+  "os": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "restic": "restic 0.16.4 compiled with go1.22.2 on linux/amd64",
+  "rclone": "rclone v1.60.1-DEV",
+  "cpu_count": 4,
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memory_gb": 15.7,
+  "disk_free_gb": 58.3,
+  "started_at": "2026-12-01T21:03:12.903149+00:00"
+}

@@ -46,7 +46,7 @@ def environment() -> dict:
     rclone = (subprocess.run(['rclone', 'version'], capture_output=True, text=True).stdout.splitlines() or [''])[0]
     import psutil
     return {'os': platform.platform(), 'python': platform.python_version(), 'restic': restic, 'rclone': rclone,
-            'cpu_count': os.cpu_count(), 'cpu_model': platform.processor() or _cpu_model(),
+            'cpu_count': os.cpu_count(), 'cpu_model': _cpu_model(),
             'memory_gb': round(psutil.virtual_memory().total / 2**30, 1),
             'disk_free_gb': round(shutil.disk_usage('/').free / 2**30, 1), 'started_at': utcnow().isoformat()}
 
@@ -332,6 +332,59 @@ def t8b_trial(rep: int, cache: Path, work: Path, rec: Recorder, sampled_checks: 
         shutil.rmtree(tdir, ignore_errors=True)
 
 
+def pack_types(env: dict) -> dict[str, set]:
+    """Map each repository pack file to the blob types it holds (from Restic's own index)."""
+    out: dict[str, set] = {}
+    ids = subprocess.run(['restic', 'list', 'index'], env=env, capture_output=True, text=True).stdout.split()
+    for index_id in ids:
+        index = json.loads(subprocess.run(['restic', 'cat', 'index', index_id], env=env,
+                                          capture_output=True, text=True).stdout)
+        for pack in index['packs']:
+            out[pack['id']] = {b['type'] for b in pack['blobs']}
+    return out
+
+
+def t8c_trial(rep: int, cache: Path, work: Path, rec: Recorder, sampled_checks: int = 5):
+    """Follow-up to T8b: damage a metadata (tree) pack and a data pack separately, and also restore
+    without the local cache, as a replacement computer would after losing the workstation."""
+    for target in ('tree', 'data'):
+        tdir = work / f't8c-r{rep}-{target}'
+        src = tdir / 'source' / 'D2'
+        shutil.copytree(pristine('D2', cache), src)
+        app = App(tdir)
+        r = {'trial': tdir.name, 'rep': rep, 'damaged_type': target}
+        try:
+            app.configure(src)
+            app.run('POST', '/repository/init')
+            snapshot = app.run('POST', '/backup')['details']['snapshot_id']
+            env = {**os.environ, 'RESTIC_REPOSITORY': app.repository, 'RESTIC_PASSWORD_FILE': str(app.password_file),
+                   'RESTIC_CACHE_DIR': str(tdir / 'restic-cache')}
+            types = pack_types(env)
+            rng = random.Random(rep)
+            candidates = sorted(pid for pid, t in types.items() if t == {target})
+            victim = next((Path(app.repository) / 'data').rglob(rng.choice(candidates)))
+            victim.chmod(0o644)
+            data = bytearray(victim.read_bytes())
+            offset = rng.randint(len(data) // 4, len(data) // 2)
+            data[offset:offset + 4096] = os.urandom(min(4096, len(data) - offset))
+            victim.write_bytes(bytes(data))
+            r['damaged_pack_bytes'] = len(data)
+            outcomes = [app.run('POST', '/verify')['status'] for _ in range(sampled_checks)]
+            r.update(sampled_checks=sampled_checks, sampled_detected=outcomes.count('failed'))
+            restore = app.run('POST', '/restore', json={'snapshot_id': snapshot})
+            verification = (restore['details'] or {}).get('verification') or {}
+            r.update(app_restore_status=restore['status'], app_restore_verified=bool(verification.get('passed')))
+            fresh = subprocess.run(['restic', 'restore', snapshot, '--target', str(tdir / 'fresh'), '--verify',
+                                    '--no-cache'], env=env, capture_output=True, text=True)
+            r['nocache_restore_failed'] = fresh.returncode != 0
+            full = subprocess.run(['restic', 'check', '--read-data'], env=env, capture_output=True, text=True)
+            r['full_read_detected'] = full.returncode != 0
+        finally:
+            app.stop()
+            rec.write('t8c', r)
+            shutil.rmtree(tdir, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- scheduled backups and achieved RPO
 def schedule_trial(cache: Path, work: Path, rec: Recorder, minutes: int, duration_minutes: float,
                    edit_every: float = 300):
@@ -398,6 +451,9 @@ def main():
         t7_binding(work, rec)
         for rep in range(1, args.reps + 1):
             t7_trial(rep, cache, work, rec)
+    if 't8c' in scenarios:
+        for rep in range(1, args.reps + 1):
+            t8c_trial(rep, cache, work, rec)
     if 't8b' in scenarios:
         for rep in range(1, args.reps + 1):
             t8b_trial(rep, cache, work, rec)
