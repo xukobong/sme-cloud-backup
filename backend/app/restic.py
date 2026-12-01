@@ -90,5 +90,10 @@ def repository_stats() -> dict:
 
 
 def verify():
+    # A backup interrupted by a lost connection cannot delete its lock, and `check` needs an
+    # exclusive lock. `unlock` (without --remove-all) removes only stale locks: those whose
+    # process no longer exists on this host or that are older than 30 minutes. Locks held by
+    # a running operation are never touched.
+    run(['unlock'], timeout=300)
     # Check repository structure and a sampled fraction of packs (not a full-data audit).
     return run(['check', '--read-data-subset=5%'], timeout=7200)
