@@ -103,7 +103,7 @@ EXPORT_FIELDS = ['id','kind','status','started_at','ended_at','duration_seconds'
 
 @app.get('/api/jobs/export.csv')
 def export_jobs():
-    """Experiment record export (paper Appendix B): every attempt, including failures."""
+    """Experiment record export (paper Appendix II): every attempt, including failures."""
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=EXPORT_FIELDS, extrasaction='ignore')
     writer.writeheader()
